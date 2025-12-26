@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FICDE - Auxiliar de Enfermería Módulo 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --azul-oscuro: #1f2121;
+            --azul-marino: #134252;
+            --blanco: #ffffff;
+            --naranja: #e68161;
+            --naranja-oscuro: #a84d2f;
+            --gris-claro: #f5f5f5;
+            --gris-borde: #d1d5db;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--gris-claro);
+            color: var(--azul-oscuro);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 100%);
+            color: var(--blanco);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px 30px;
+            border-radius: 12px;
+        }
+
+        .logo-text {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--blanco);
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .nav-unidades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-unidad {
+            padding: 12px 16px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-unidad:hover {
+            background: var(--gris-claro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(19,66,82,0.15);
+        }
+
+        .btn-unidad.activo {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            border-color: var(--azul-marino);
+        }
+
+        .contenido-unidad { display: none; }
+        .contenido-unidad.activo { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+        .ejercicio-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 14px;
+            background: var(--blanco);
+            border: 2px solid var(--gris-borde);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .tab-btn:hover { background: var(--gris-claro); }
+        .tab-btn.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); }
+
+        .ejercicio-container {
+            background: var(--blanco);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .ejercicio-titulo {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--azul-marino);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pregunta {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid var(--naranja);
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .pregunta-texto {
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .opciones {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .opcion, .verdadero-falso {
+            padding: 12px 15px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .opcion:hover:not(:disabled), .verdadero-falso:hover:not(:disabled) {
+            background: var(--gris-claro);
+            transform: translateX(4px);
+        }
+
+        .opcion:disabled, .verdadero-falso:disabled { cursor: not-allowed; }
+
+        .opcion.seleccionada {
+            background: var(--naranja);
+            color: var(--blanco);
+            border-color: var(--naranja);
+        }
+
+        .opcion.correcta {
+            background: #10b981;
+            color: var(--blanco);
+            border-color: #10b981;
+        }
+
+        .opcion.incorrecta {
+            background: #ef4444;
+            color: var(--blanco);
+            border-color: #ef4444;
+        }
+
+        .verdadero-falso.correcta {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+        }
+
+        .verdadero-falso.incorrecta {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+
+        .respuesta-info {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .respuesta-info.mostrar { display: block; }
+
+        .respuesta-info h4 {
+            color: #0284c7;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .respuesta-info p {
+            color: var(--azul-oscuro);
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .botones-ejercicio {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-primario {
+            background: var(--naranja);
+            color: var(--blanco);
+        }
+
+        .btn-primario:hover:not(:disabled) {
+            background: var(--naranja-oscuro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,129,97,0.3);
+        }
+
+        .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-secundario {
+            background: var(--gris-claro);
+            color: var(--azul-oscuro);
+            border: 2px solid var(--gris-borde);
+        }
+
+        .btn-secundario:hover { background: var(--blanco); }
+
+        .contador {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .puntuacion {
+            background: #10b981;
+            color: var(--blanco);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 10px; }
+            .logo-text { font-size: 1.8em; }
+            .header-title { font-size: 1em; }
+            .container { padding: 15px; margin: 15px auto; }
+            .nav-unidades { grid-template-columns: repeat(2,1fr); gap: 10px; }
+            .ejercicio-tabs { grid-template-columns: repeat(2,1fr); }
+            .ejercicio-container { padding: 15px; }
+            .btn-unidad, .tab-btn { font-size: 0.85em; padding: 10px 12px; }
+            .botones-ejercicio { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <div class="logo-text">FICDE</div>
+                <div class="header-title">
+                    Auxiliar de Enfermería - Módulo 3<br>
+                    Sistema cardiovascular y respiratorio
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-unidades">
+            <button class="btn-unidad activo" data-unidad="0">
+                🔬 Unidad 1: Célula y Organización
+            </button>
+            <button class="btn-unidad" data-unidad="1">
+                ❤️ Unidad 2: Sistema Cardiovascular
+            </button>
+            <button class="btn-unidad" data-unidad="2">
+                💔 Unidad 3: Enfermedades Cardiovasculares
+            </button>
+            <button class="btn-unidad" data-unidad="3">
+                🌬️ Unidad 4: Sistema Respiratorio
+            </button>
+            <button class="btn-unidad" data-unidad="4">
+                😷 Unidad 5: Enfermedades Respiratorias
+            </button>
+        </div>
+
+        <div id="unidades-contenido"></div>
+    </div>
+
+    <script>
+        const unidadesData = [
+            {
+                nombre: "Unidad 1: Célula y Organización",
+                icono: "🔬",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Qué es la homeostasis según el módulo?",
+                            opciones: [
+                                "La capacidad de una célula de reproducirse",
+                                "El intento constante del cuerpo por mantener el equilibrio normal",
+                                "El proceso de división celular",
+                                "El intercambio de gases en los alvéolos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La homeostasis es el intento constante del cuerpo por mantener su equilibrio interno normal frente a los cambios del entorno."
+                        },
+                        {
+                            pregunta: "¿Cuál es el orden correcto de organización estructural?",
+                            opciones: [
+                                "Tejido → Célula → Órgano → Sistema",
+                                "Célula → Tejido → Órgano → Sistema de órganos",
+                                "Órgano → Sistema → Tejido → Célula",
+                                "Sistema → Órgano → Célula → Tejido"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Las células se agrupan en tejidos, los tejidos forman órganos y varios órganos relacionados constituyen sistemas de órganos."
+                        },
+                        {
+                            pregunta: "¿Cuál NO es una función celular básica mencionada?",
+                            opciones: [
+                                "Nutrición o metabolismo",
+                                "Relación",
+                                "Reproducción",
+                                "Fotosíntesis"
+                            ],
+                            respuesta: 3,
+                            explicacion: "Las funciones básicas son nutrición, relación y reproducción; la fotosíntesis no corresponde al cuerpo humano."
+                        },
+                        {
+                            pregunta: "Un ejemplo claro de relación estructura-función es:",
+                            opciones: [
+                                "Todas las células tienen la misma forma",
+                                "Las neuronas tienen prolongaciones largas para transmitir impulsos",
+                                "Los glóbulos rojos tienen forma cúbica",
+                                "El corazón es esponjoso para no ejercer presión"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Las neuronas presentan prolongaciones largas y ramificadas que facilitan la transmisión de impulsos nerviosos."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El cuerpo humano puede estar formado por una sola célula.",
+                            respuesta: false,
+                            explicacion: "Los seres humanos son seres pluricelulares formados por millones de células; los unicelulares sí se componen de una sola célula."
+                        },
+                        {
+                            pregunta: "La nutrición celular incluye digestión, circulación, respiración y excreción.",
+                            respuesta: true,
+                            explicacion: "El módulo indica que la nutrición celular comprende digestión de nutrientes, circulación, respiración y excreción de desechos."
+                        },
+                        {
+                            pregunta: "Los órganos están formados por un único tipo de tejido.",
+                            respuesta: false,
+                            explicacion: "Los órganos se componen de dos o más tejidos organizados para cumplir una función específica."
+                        },
+                        {
+                            pregunta: "Las funciones celulares de nutrición, relación y reproducción se reflejan también como necesidades del cuerpo humano.",
+                            respuesta: true,
+                            explicacion: "Se explica que el cuerpo, igual que la célula, debe satisfacer nutrición, relación y reproducción para mantenerse en equilibrio."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Soy la porción más pequeña de materia con existencia propia, pero juntas formamos tejidos, órganos y sistemas. ¿Qué soy?",
+                            opciones: ["Tejido", "Célula", "Órgano", "Sistema"],
+                            respuesta: 1,
+                            explicacion: "La célula es la unidad básica de estructura y función de todos los seres vivos."
+                        },
+                        {
+                            pregunta: "Si pierdo mi equilibrio interno, enfermo. Si lo mantengo, con ayuda de todos los sistemas, el cuerpo sigue estable. ¿Qué concepto soy?",
+                            opciones: ["Homeostasis", "Metabolismo", "Reproducción", "Hematopoyesis"],
+                            respuesta: 0,
+                            explicacion: "La homeostasis describe el mantenimiento del equilibrio interno frente a los cambios del medio."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 2: Sistema Cardiovascular",
+                icono: "❤️",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál es la función principal del sistema cardiovascular?",
+                            opciones: [
+                                "Regular únicamente la temperatura corporal",
+                                "Transportar células y sustancias necesarias para las funciones vitales",
+                                "Controlar solo el sistema nervioso",
+                                "Regular exclusivamente la presión arterial"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Su función principal es transportar células y sustancias para respirar, formar sustancias, defenderse y regular la temperatura."
+                        },
+                        {
+                            pregunta: "¿Qué porcentaje aproximado del peso corporal representa la sangre en un adulto?",
+                            opciones: [
+                                "1%",
+                                "7%",
+                                "20%",
+                                "50%"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se indica que un adulto tiene entre 4,5 y 6 litros de sangre, aproximadamente el 7% de su peso corporal."
+                        },
+                        {
+                            pregunta: "El ventrículo derecho bombea sangre hacia:",
+                            opciones: [
+                                "Todos los tejidos del cuerpo (circulación mayor)",
+                                "Los pulmones (circulación menor o pulmonar)",
+                                "El hígado a través de la porta",
+                                "El encéfalo exclusivamente"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El lado derecho del corazón bombea sangre pobre en oxígeno hacia los pulmones, constituyendo la circulación pulmonar."
+                        },
+                        {
+                            pregunta: "¿Cuál es un valor considerado normal de presión arterial en adultos?",
+                            opciones: [
+                                "180/120 mmHg",
+                                "130/80 mmHg",
+                                "90/40 mmHg",
+                                "60/30 mmHg"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El módulo da como valor de referencia normal aproximadamente 130/80 mmHg, con pequeñas variaciones."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El ventrículo izquierdo tiene la pared más gruesa porque bombea sangre a todo el cuerpo.",
+                            respuesta: true,
+                            explicacion: "La mitad izquierda impulsa sangre oxigenada a la circulación sistémica, por eso su pared muscular es más gruesa."
+                        },
+                        {
+                            pregunta: "La circulación menor parte del ventrículo izquierdo y va a todo el organismo.",
+                            respuesta: false,
+                            explicacion: "La circulación menor parte del ventrículo derecho hacia los pulmones; la mayor parte del ventrículo izquierdo hacia el cuerpo."
+                        },
+                        {
+                            pregunta: "El llenado capilar normal es de 2 segundos o menos.",
+                            respuesta: true,
+                            explicacion: "Se indica que un llenado capilar mayor de 2 segundos puede sugerir perfusión inadecuada."
+                        },
+                        {
+                            pregunta: "Una frecuencia cardíaca de 45 lpm en reposo siempre se considera normal.",
+                            respuesta: false,
+                            explicacion: "Se define bradicardia cuando es menor de 60 lpm; puede ser fisiológica en deportistas, pero no siempre es normal."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Me palpas en la muñeca, el cuello o la ingle; mis nombres cambian según el hueso vecino. ¿Qué signo vital estás evaluando?",
+                            opciones: ["Frecuencia respiratoria", "Pulso", "Temperatura", "Reflejos"],
+                            respuesta: 1,
+                            explicacion: "La medición del pulso en arterias radiales, femorales o carótidas permite estimar la frecuencia cardíaca."
+                        },
+                        {
+                            pregunta: "Salgo del ventrículo derecho hacia los pulmones y vuelvo como vena a la aurícula izquierda. ¿Qué circuito soy?",
+                            opciones: ["Circulación mayor", "Circulación menor o pulmonar", "Circulación portal", "Circulación linfática"],
+                            respuesta: 1,
+                            explicacion: "La circulación pulmonar lleva sangre venosa a los pulmones y regresa oxigenada a la aurícula izquierda."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 3: Enfermedades Cardiovasculares",
+                icono: "💔",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "Según la OMS, las enfermedades cardiovasculares:",
+                            opciones: [
+                                "Son una causa rara de muerte",
+                                "Son la principal causa de defunción en el mundo",
+                                "Afectan solo a países ricos",
+                                "Afectan casi exclusivamente a mujeres"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El módulo indica que son la principal causa de muerte global, con millones de fallecimientos anuales."
+                        },
+                        {
+                            pregunta: "¿Qué es un tromboembolismo pulmonar (TEP)?",
+                            opciones: [
+                                "Una infección viral de los pulmones",
+                                "La oclusión de arterias pulmonares por un trombo o émbolo",
+                                "Un espasmo bronquial reversible",
+                                "Una inflamación leve de la pleura"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El TEP es la oclusión de parte del territorio arterial pulmonar por un trombo que suele originarse en las venas de las piernas."
+                        },
+                        {
+                            pregunta: "¿Qué síntoma típico orienta a infarto agudo de miocardio?",
+                            opciones: [
+                                "Dolor punzante que empeora con la respiración profunda",
+                                "Dolor opresivo retroesternal que puede irradiarse a mandíbula y brazo",
+                                "Dolor solo al mover el hombro",
+                                "Dolor localizado al palpar un punto"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El infarto se manifiesta con dolor tipo peso u opresión retroesternal, intenso, que puede irradiarse a mandíbula y brazo izquierdo."
+                        },
+                        {
+                            pregunta: "La hipertensión arterial se considera cuando los valores son:",
+                            opciones: [
+                                "Menores a 90/60 mmHg",
+                                "Iguales o superiores a 140/90 mmHg",
+                                "Siempre 120/80 mmHg",
+                                "Solo si hay síntomas"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se considera hipertensión cuando la presión sistólica es ≥140 y/o la diastólica ≥90 mmHg en adultos."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "Las enfermedades cardiovasculares afectan más a países de ingresos bajos y medios.",
+                            respuesta: true,
+                            explicacion: "El texto indica que más del 80% de las muertes cardiovasculares ocurren en esos países."
+                        },
+                        {
+                            pregunta: "La insuficiencia cardíaca significa que el corazón no es capaz de bombear suficiente sangre para las necesidades del cuerpo.",
+                            respuesta: true,
+                            explicacion: "Se define como un síndrome donde el corazón no logra satisfacer la demanda del organismo."
+                        },
+                        {
+                            pregunta: "La hipertensión arterial se conoce como el 'asesino silencioso' porque suele ser muy dolorosa.",
+                            respuesta: false,
+                            explicacion: "Se la llama así porque la mayoría de las personas no presenta síntomas, pese al daño progresivo."
+                        },
+                        {
+                            pregunta: "Dejar de fumar y controlar peso, dieta y actividad física son medidas clave para prevenir cardiopatías isquémicas.",
+                            respuesta: true,
+                            explicacion: "El módulo remarca el control de factores de riesgo como tabaco, dieta, sedentarismo y obesidad."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Un coágulo viaja desde las venas de las piernas hasta obstruir la arteria pulmonar. Falta aire, aparece dolor torácico y posible síncope. ¿Qué cuadro sospechás?",
+                            opciones: ["Infarto agudo de miocardio", "Tromboembolismo pulmonar", "Angina estable", "Arritmia benigna"],
+                            respuesta: 1,
+                            explicacion: "Esa es la fisiopatología típica del tromboembolismo pulmonar descrita en el módulo."
+                        },
+                        {
+                            pregunta: "No suele doler, sube la presión contra las paredes arteriales y daña corazón, cerebro y riñones. Me llaman el 'asesino silencioso'. ¿Qué soy?",
+                            opciones: ["Hipotensión", "Hipertensión arterial", "Insuficiencia cardíaca", "Arritmia"],
+                            respuesta: 1,
+                            explicacion: "La hipertensión arterial se describe exactamente con ese apodo por su curso silencioso y daño severo."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 4: Sistema Respiratorio",
+                icono: "🌬️",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál es la función principal del sistema respiratorio junto al circulatorio?",
+                            opciones: [
+                                "Regular la temperatura corporal solamente",
+                                "Suministrar oxígeno a las células y eliminar dióxido de carbono",
+                                "Producir hormonas",
+                                "Formar glóbulos rojos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "En conjunto proporcionan oxígeno a todas las células y eliminan el CO₂ producido por el metabolismo celular."
+                        },
+                        {
+                            pregunta: "¿Cuál de las siguientes estructuras pertenece a la vía aérea superior?",
+                            opciones: [
+                                "Bronquiolos",
+                                "Alvéolos",
+                                "Faringe",
+                                "Diafragma"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Las vías altas incluyen fosas nasales, faringe y laringe; tráquea y bronquios corresponden a vías bajas."
+                        },
+                        {
+                            pregunta: "La pleura está formada por:",
+                            opciones: [
+                                "Una sola hoja gruesa que cubre todo el tórax",
+                                "Dos hojas: visceral y parietal, con líquido lubricante entre ellas",
+                                "Solo tejido óseo",
+                                "Solo vasos sanguíneos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se describen pleura visceral (adherida al pulmón) y parietal (cavidad torácica), con un espacio pleural lubricado."
+                        },
+                        {
+                            pregunta: "Un valor normal de frecuencia respiratoria (eupnea) en adultos es:",
+                            opciones: [
+                                "4-8 rpm",
+                                "8-10 rpm",
+                                "12-20 rpm",
+                                "30-40 rpm"
+                            ],
+                            respuesta: 2,
+                            explicacion: "La eupnea se define entre 12 y 20 respiraciones por minuto, con alarma por debajo de 10 o por encima de 30."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La inspiración lleva aire a los pulmones y la espiración lo expulsa.",
+                            respuesta: true,
+                            explicacion: "La mecánica respiratoria incluye estas dos fases: entrada de aire (inspiración) y salida (espiración)."
+                        },
+                        {
+                            pregunta: "La hematosis es el intercambio gaseoso entre alvéolo y sangre capilar.",
+                            respuesta: true,
+                            explicacion: "La hematosis se produce en los alvéolos, donde el O₂ entra en la sangre y el CO₂ sale hacia el alvéolo."
+                        },
+                        {
+                            pregunta: "Taquipnea es una frecuencia respiratoria por debajo de los parámetros normales.",
+                            respuesta: false,
+                            explicacion: "Taquipnea es por encima de lo normal (hiperventilación); por debajo se llama bradipnea (hipoventilación)."
+                        },
+                        {
+                            pregunta: "Los ruidos respiratorios como sibilancias y estertores se consideran normales en todo adulto sano.",
+                            respuesta: false,
+                            explicacion: "Se describen como ruidos anormales asociados a obstrucción o líquidos en las vías aéreas."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Soy el proceso mecánico de entrada y salida de aire, distinto del intercambio de gases en sí. ¿Cómo me llamo?",
+                            opciones: ["Respiración interna", "Ventilación pulmonar", "Oxigenación", "Hematosis"],
+                            respuesta: 1,
+                            explicacion: "Ventilación es el componente mecánico; la respiración y hematosis son el intercambio gaseoso."
+                        },
+                        {
+                            pregunta: "Me ubico en los pulmones, tengo forma de pequeños sacos y allí se produce la hematosis. ¿Qué estructura soy?",
+                            opciones: ["Bronquio", "Alvéolo pulmonar", "Tráquea", "Pleura"],
+                            respuesta: 1,
+                            explicacion: "Los alvéolos son los sacos donde se realiza el intercambio de O₂ y CO₂ con la sangre."
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 5: Enfermedades Respiratorias",
+                icono: "😷",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "¿Cuál de las siguientes se incluye entre las principales enfermedades respiratorias crónicas según el módulo?",
+                            opciones: [
+                                "EPOC, asma y neumonía",
+                                "Otitis media, sinusitis y rinitis",
+                                "Faringitis, laringitis y amigdalitis",
+                                "AR, lupus y esclerodermia"
+                            ],
+                            respuesta: 0,
+                            explicacion: "Se destacan EPOC, asma bronquial y neumonía dentro de las enfermedades respiratorias de gran impacto."
+                        },
+                        {
+                            pregunta: "La EPOC se caracteriza por:",
+                            opciones: [
+                                "Bloqueo persistente e irreversible del flujo aéreo",
+                                "Inflamación aguda y autolimitada de la pleura",
+                                "Obstrucción brusca, siempre reversible, de un bronquio",
+                                "Infección exclusivamente viral del parénquima pulmonar"
+                            ],
+                            respuesta: 0,
+                            explicacion: "La EPOC presenta obstrucción crónica y no totalmente reversible del flujo aéreo."
+                        },
+                        {
+                            pregunta: "En el asma, durante una crisis ocurre:",
+                            opciones: [
+                                "Destrucción irreversible de alvéolos",
+                                "Edema del revestimiento bronquial y estrechamiento de la luz",
+                                "Colapso pulmonar inmediato",
+                                "Ausencia total de moco"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se describe hinchazón de la mucosa, broncoconstricción y aumento de secreciones, reduciendo el calibre bronquial."
+                        },
+                        {
+                            pregunta: "La neumonía es:",
+                            opciones: [
+                                "Siempre una enfermedad crónica",
+                                "Una infección aguda del parénquima pulmonar con alvéolos llenos de pus y líquido",
+                                "Solo inflamación de la pleura",
+                                "Exclusivamente causada por virus"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Es una infección aguda en la que los alvéolos se llenan de pus y líquido, dificultando la respiración y el intercambio gaseoso."
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El tabaquismo y la contaminación son factores de riesgo para EPOC y otras enfermedades respiratorias crónicas.",
+                            respuesta: true,
+                            explicacion: "El módulo menciona tabaquismo, contaminación del aire interior y exterior y riesgos ocupacionales como factores clave."
+                        },
+                        {
+                            pregunta: "La EPOC es una enfermedad completamente curable si se deja de fumar.",
+                            respuesta: false,
+                            explicacion: "Se afirma que la EPOC es incurable, aunque el tratamiento y dejar de fumar mejoran síntomas y pronóstico."
+                        },
+                        {
+                            pregunta: "El asma puede controlarse con medicación y evitando desencadenantes.",
+                            respuesta: true,
+                            explicacion: "Se destaca que un tratamiento adecuado y evitar alérgenos e irritantes permite buena calidad de vida en la mayoría de pacientes."
+                        },
+                        {
+                            pregunta: "La neumonía adquirida en el hospital suele ser menos grave que la adquirida en la comunidad.",
+                            respuesta: false,
+                            explicacion: "Las neumonías intrahospitalarias suelen tener mayor gravedad y gérmenes más agresivos."
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Cientos de millones me padecen; combino bronquitis crónica y enfisema, y mi principal causa es el tabaco. ¿Qué enfermedad soy?",
+                            opciones: ["Asma", "EPOC", "Neumonía", "Tuberculosis"],
+                            respuesta: 1,
+                            explicacion: "La EPOC engloba antiguos términos como bronquitis crónica y enfisema, y se asocia fuertemente al tabaquismo."
+                        },
+                        {
+                            pregunta: "Mis alvéolos se llenan de pus y líquido, generando fiebre, tos con expectoración y dolor torácico. ¿Qué cuadro describe esto?",
+                            opciones: ["Asma", "Neumonía", "Resfrío común", "Rinitis alérgica"],
+                            respuesta: 1,
+                            explicacion: "La neumonía se define como infección aguda con alvéolos ocupados por exudado inflamatorio."
+                        }
+                    ]
+                }
+            }
+        ];
+
+        let unidadActual = 0;
+        let tipoEjercicioActual = "multipleChoice";
+        let indiceEjercicio = 0;
+        let respuestasUsuario = [];
+        let puntuacion = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderizarUnidades();
+            renderizarEjercicio();
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    cambiarUnidad(index);
+                });
+            });
+        });
+
+        function renderizarUnidades() {
+            const contenedor = document.getElementById('unidades-contenido');
+            contenedor.innerHTML = '';
+
+            unidadesData.forEach((unidad, idx) => {
+                const div = document.createElement('div');
+                div.className = `contenido-unidad ${idx === unidadActual ? 'activo' : ''}`;
+                div.id = `unidad-${idx}`;
+                div.innerHTML = `
+                    <div class="ejercicio-tabs">
+                        <button class="tab-btn ${tipoEjercicioActual === 'multipleChoice' ? 'activo' : ''}" data-tipo="multipleChoice">
+                            ✓ Múltiple Opción
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'verdaderoFalso' ? 'activo' : ''}" data-tipo="verdaderoFalso">
+                            ✓ Verdadero/Falso
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'adivinanza' ? 'activo' : ''}" data-tipo="adivinanza">
+                            🎯 Adivinanza
+                        </button>
+                    </div>
+                    <div id="ejercicios-${idx}"></div>
+                `;
+                contenedor.appendChild(div);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    cambiarTipoEjercicio(this.getAttribute('data-tipo'));
+                });
+            });
+        }
+
+        function renderizarEjercicio() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicios = unidad.ejercicios[tipoEjercicioActual] || [];
+            if (ejercicios.length === 0) return;
+
+            const ejercicio = ejercicios[indiceEjercicio];
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+
+            let html = `
+                <div class="contador">
+                    Pregunta ${indiceEjercicio + 1} de ${ejercicios.length}
+                </div>
+
+                <div class="ejercicio-container">
+                    <div class="ejercicio-titulo">
+                        ${tipoEjercicioActual === 'multipleChoice' ? '✓' : tipoEjercicioActual === 'verdaderoFalso' ? '⚖️' : '🎯'}
+                        ${unidad.nombre}
+                    </div>
+
+                    <div class="pregunta">
+                        <div class="pregunta-texto">${ejercicio.pregunta}</div>
+                        <div class="opciones" id="opciones-${indiceEjercicio}">
+            `;
+
+            if (tipoEjercicioActual === 'multipleChoice' || tipoEjercicioActual === 'adivinanza') {
+                ejercicio.opciones.forEach((opcion, idx) => {
+                    html += `
+                        <button class="opcion" data-idx="${idx}">
+                            ${String.fromCharCode(65 + idx)}) ${opcion}
+                        </button>
+                    `;
+                });
+            } else if (tipoEjercicioActual === 'verdaderoFalso') {
+                html += `
+                    <button class="verdadero-falso opcion" data-idx="true">
+                        ✓ Verdadero
+                    </button>
+                    <button class="verdadero-falso opcion" data-idx="false">
+                        ✗ Falso
+                    </button>
+                `;
+            }
+
+            html += `
+                        </div>
+                    </div>
+
+                    <div class="respuesta-info" id="respuesta-info">
+                        <h4>💡 Explicación:</h4>
+                        <p id="texto-explicacion"></p>
+                    </div>
+
+                    <div class="botones-ejercicio">
+                        <button class="btn btn-primario" id="btn-verificar">
+                            Verificar Respuesta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-siguiente" style="display:none;">
+                            Siguiente Pregunta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-reiniciar">
+                            Reiniciar Ejercicio
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            contenedor.innerHTML = html;
+
+            document.querySelectorAll('.opcion, .verdadero-falso').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        seleccionarOpcion(this.getAttribute('data-idx'));
+                    }
+                });
+            });
+
+            document.getElementById('btn-verificar').addEventListener('click', verificarRespuesta);
+            document.getElementById('btn-siguiente').addEventListener('click', siguientePregunta);
+            document.getElementById('btn-reiniciar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function seleccionarOpcion(indice) {
+            const botonesActuales = document.querySelectorAll('.opcion, .verdadero-falso');
+            botonesActuales.forEach(btn => btn.classList.remove('seleccionada'));
+
+            botonesActuales.forEach(btn => {
+                if (btn.getAttribute('data-idx') == indice) {
+                    btn.classList.add('seleccionada');
+                }
+            });
+
+            respuestasUsuario[indiceEjercicio] = indice;
+        }
+
+        function verificarRespuesta() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicio = unidad.ejercicios[tipoEjercicioActual][indiceEjercicio];
+            const respuestaUsuario = respuestasUsuario[indiceEjercicio];
+
+            if (respuestaUsuario === undefined) {
+                alert('Por favor selecciona una opción antes de verificar');
+                return;
+            }
+
+            const respuestaCorrecta = String(ejercicio.respuesta);
+            const opciones = document.querySelectorAll('.opcion, .verdadero-falso');
+
+            opciones.forEach(opcion => {
+                opcion.disabled = true;
+                opcion.style.cursor = 'not-allowed';
+
+                const idx = opcion.getAttribute('data-idx');
+
+                if (idx === respuestaCorrecta) {
+                    opcion.classList.add('correcta');
+                } else if (idx === String(respuestaUsuario)) {
+                    opcion.classList.add('incorrecta');
+                }
+            });
+
+            document.getElementById('texto-explicacion').textContent = ejercicio.explicacion;
+            document.getElementById('respuesta-info').classList.add('mostrar');
+
+            if (String(respuestaUsuario) === respuestaCorrecta) {
+                puntuacion += 10;
+            }
+
+            document.getElementById('btn-verificar').style.display = 'none';
+            document.getElementById('btn-siguiente').style.display = 'inline-block';
+        }
+
+        function siguientePregunta() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+
+            if (indiceEjercicio < totalPreguntas - 1) {
+                indiceEjercicio++;
+                renderizarEjercicio();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+            const porcentaje = Math.round((puntuacion / (totalPreguntas * 10)) * 100);
+
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+            contenedor.innerHTML = `
+                <div class="puntuacion">
+                    🎉 ¡Has completado el ejercicio!
+                    <br><br>
+                    Puntuación: ${puntuacion} de ${totalPreguntas * 10} puntos
+                    <br>
+                    Porcentaje: ${porcentaje}%
+                </div>
+
+                <div class="botones-ejercicio">
+                    <button class="btn btn-primario" id="btn-reintentar">
+                        Reintentar Ejercicio
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('btn-reintentar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function cambiarUnidad(index) {
+            unidadActual = index;
+            indiceEjercicio = 0;
+            tipoEjercicioActual = 'multipleChoice';
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, idx) => {
+                btn.classList.toggle('activo', idx === index);
+            });
+
+            document.querySelectorAll('.contenido-unidad').forEach((div, idx) => {
+                div.classList.toggle('activo', idx === index);
+            });
+
+            renderizarUnidades();
+            renderizarEjercicio();
+        }
+
+        function cambiarTipoEjercicio(tipo) {
+            tipoEjercicioActual = tipo;
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activo'));
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tipo') === tipo) {
+                    btn.classList.add('activo');
+                }
+            });
+
+            renderizarEjercicio();
+        }
+
+        function reiniciarEjercicio() {
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+            renderizarEjercicio();
+        }
+    </script>
+</body>
+</html>
